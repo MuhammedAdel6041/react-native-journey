@@ -5,9 +5,8 @@ module.exports = {
   darkMode: 'media',
   content: [
     './App.tsx',
-    './components/**/*.{ts,tsx}',
-    './lib/**/*.{ts,tsx}',
-    './hooks/**/*.{ts,tsx}',
+    './index.ts',
+    './{components,hooks,lib,screens}/**/*.{js,jsx,ts,tsx}',
   ],
   presets: [require('nativewind/preset')],
   theme: {

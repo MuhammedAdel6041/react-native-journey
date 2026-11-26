@@ -1,36 +1,52 @@
 import './global.css';
 
 import { PortalHost } from '@rn-primitives/portal';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { ImageBackground, useColorScheme } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
+import StartGameScreen from './screens/StartGameScreen';
+import { useState } from 'react';
+import GameScreen from './screens/GameScreen';
 
 export default function App() {
-  const [count, setCount] = useState(0);
+  const [userNumber, setUserNumber] = useState<number | null>(null);
+  function pickNumberHandler(pickedNumber: number) {
+    setUserNumber(pickedNumber);
+  }
+  let screen = <StartGameScreen onPickNumber={pickNumberHandler} />;
+
+  if (userNumber) {
+    screen = <GameScreen />;
+  }
+
+  const isDark = useColorScheme() === 'dark';
+  const colors = isDark
+    ? (['#203e32c9', '#101b18f5', '#132820c9'] as const)
+    : (['#cceee0c9', '#eef6f2f5', '#e0efe7d9'] as const);
 
   return (
     <SafeAreaProvider>
-      <View className="flex-1 bg-background">
-        <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <View className="w-full max-w-sm gap-4 rounded-lg border-hairline border-border bg-card p-6">
-            <Text variant="h1" className="text-2xl text-card-foreground">
-              React Native Journey
-            </Text>
-            <Text className="text-muted-foreground" accessibilityLiveRegion="polite">
-              Button presses: {count}
-            </Text>
-            <Button onPress={() => setCount((current) => current + 1)}>
-              <Text>Count a press</Text>
-            </Button>
-          </View>
-        </SafeAreaView>
-        <StatusBar style="auto" />
-        <PortalHost />
-      </View>
+      <ImageBackground
+        source={require('./assets/fern-background.jpg')}
+        resizeMode="cover"
+        style={{ flex: 1, backgroundColor: isDark ? '#101b18' : '#eef6f2' }}
+      >
+        <LinearGradient
+          colors={colors}
+          locations={[0, 0.58, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0.85, y: 1 }}
+          style={{ flex: 1 }}
+        >
+          <SafeAreaView style={{ flex: 1 }}>
+           {screen}
+          </SafeAreaView>
+          <StatusBar style="auto" />
+          <PortalHost />
+        </LinearGradient>
+      </ImageBackground>
     </SafeAreaProvider>
   );
 }
