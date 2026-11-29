@@ -1,10 +1,15 @@
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { Check, Play, RotateCcw } from 'lucide-react-native';
 import { useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, useColorScheme, View } from 'react-native';
 
 export default function StartGameScreen({ onPickNumber }: { onPickNumber: (number: number) => void }) {
+  const isDark = useColorScheme() === 'dark';
+  const iconColor = isDark ? '#022c22' : '#ffffff';
+  const resetIconColor = isDark ? '#6ee7b7' : '#065f46';
   const [number, setNumber] = useState('');
   const [showInvalidNumber, setShowInvalidNumber] = useState(false);
 
@@ -42,7 +47,7 @@ export default function StartGameScreen({ onPickNumber }: { onPickNumber: (numbe
                 <View className="absolute right-1 top-5 h-3 w-3 rounded-full bg-emerald-400 dark:bg-emerald-500" />
                 <View className="absolute bottom-5 left-1 h-2 w-2 rounded-full bg-emerald-300 dark:bg-emerald-700" />
                 <View className="h-20 w-20 -rotate-12 items-center justify-center rounded-3xl bg-emerald-800 dark:bg-emerald-300">
-                  <Text className="text-5xl font-bold leading-none text-white dark:text-emerald-950" allowFontScaling={false}>
+                  <Text className="text-5xl font-open-sans-bold leading-none text-white dark:text-emerald-950" allowFontScaling={false}>
                     ?
                   </Text>
                 </View>
@@ -57,7 +62,7 @@ export default function StartGameScreen({ onPickNumber }: { onPickNumber: (numbe
 
             <View className="gap-5 rounded-3xl border border-[#d6e5dd] bg-white p-5 dark:border-[#30483d] dark:bg-[#192923]">
               <View className="gap-2">
-                <Text className="text-sm font-semibold text-[#112a22] dark:text-[#edf9f2]">
+                <Text className="text-sm font-open-sans-bold text-[#112a22] dark:text-[#edf9f2]">
                   Your number
                 </Text>
                 <Input
@@ -70,7 +75,7 @@ export default function StartGameScreen({ onPickNumber }: { onPickNumber: (numbe
                   value={number}
                   placeholder="e.g. 42"
                   onChangeText={handleInputNumber}
-                  className="h-auto min-h-16 rounded-xl border-[#9db9ab] bg-[#f5faf7] px-4 py-3 text-2xl font-semibold leading-8 text-[#112a22] shadow-none placeholder:text-[#526e62] focus:border-emerald-700 focus-visible:border-emerald-700 focus-visible:ring-emerald-700/40 sm:h-auto md:text-2xl dark:border-[#527366] dark:bg-[#111e19] dark:text-[#edf9f2] dark:placeholder:text-[#aac4b8] dark:focus:border-emerald-300 dark:focus-visible:border-emerald-300 dark:focus-visible:ring-emerald-300/40"
+                  className="h-auto min-h-16 rounded-xl border-[#9db9ab] bg-[#f5faf7] px-4 py-3 text-2xl font-open-sans-bold leading-8 text-[#112a22] shadow-none placeholder:text-[#526e62] focus:border-emerald-700 focus-visible:border-emerald-700 focus-visible:ring-emerald-700/40 sm:h-auto md:text-2xl dark:border-[#527366] dark:bg-[#111e19] dark:text-[#edf9f2] dark:placeholder:text-[#aac4b8] dark:focus:border-emerald-300 dark:focus-visible:border-emerald-300 dark:focus-visible:ring-emerald-300/40"
                 />
               </View>
 
@@ -78,9 +83,9 @@ export default function StartGameScreen({ onPickNumber }: { onPickNumber: (numbe
                 <Button
                   className="h-auto min-h-14 rounded-xl bg-emerald-800 py-3 active:bg-emerald-900 sm:h-auto web:hover:bg-emerald-900 dark:bg-emerald-300 dark:active:bg-emerald-400 dark:web:hover:bg-emerald-400"
                   onPress={handleStartGame}
-                
                 >
-                  <Text className="text-center text-base font-semibold text-white dark:text-emerald-950">
+                  <Icon as={Play} aria-hidden color={iconColor} size={20} />
+                  <Text className="text-center text-base font-open-sans-bold text-white dark:text-emerald-950">
                     Start Game
                   </Text>
                 </Button>
@@ -89,7 +94,8 @@ export default function StartGameScreen({ onPickNumber }: { onPickNumber: (numbe
                   className="h-auto min-h-12 rounded-xl py-2 active:bg-emerald-50 sm:h-auto web:hover:bg-emerald-50 dark:active:bg-emerald-950 dark:web:hover:bg-emerald-950"
                   onPress={resetInputNumber}
                 >
-                  <Text className="text-center text-base font-semibold text-emerald-800 group-active:text-emerald-800 web:group-hover:text-emerald-800 dark:text-emerald-300 dark:group-active:text-emerald-300 dark:web:group-hover:text-emerald-300">
+                  <Icon as={RotateCcw} aria-hidden color={resetIconColor} size={20} />
+                  <Text className="text-center text-base font-open-sans-bold text-emerald-800 group-active:text-emerald-800 web:group-hover:text-emerald-800 dark:text-emerald-300 dark:group-active:text-emerald-300 dark:web:group-hover:text-emerald-300">
                     Reset Game
                   </Text>
                 </Button>
@@ -111,7 +117,7 @@ export default function StartGameScreen({ onPickNumber }: { onPickNumber: (numbe
           >
             <Text
               accessibilityRole="header"
-              className="text-xl font-bold text-[#112a22] dark:text-[#edf9f2]"
+              className="text-xl font-open-sans-bold text-[#112a22] dark:text-[#edf9f2]"
             >
               Invalid number
             </Text>
@@ -122,7 +128,8 @@ export default function StartGameScreen({ onPickNumber }: { onPickNumber: (numbe
               className="mt-2 h-auto min-h-14 rounded-xl bg-emerald-800 py-3 active:bg-emerald-900 web:hover:bg-emerald-900 dark:bg-emerald-300 dark:active:bg-emerald-400 dark:web:hover:bg-emerald-400"
               onPress={dismissInvalidNumber}
             >
-              <Text className="text-center font-semibold text-white dark:text-emerald-950">
+              <Icon as={Check} aria-hidden color={iconColor} size={20} />
+              <Text className="text-center font-open-sans-bold text-white dark:text-emerald-950">
                 Okay
               </Text>
             </Button>

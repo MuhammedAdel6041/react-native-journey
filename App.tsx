@@ -1,11 +1,11 @@
 import './global.css';
 
 import { PortalHost } from '@rn-primitives/portal';
+import { useFonts } from 'expo-font';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { ImageBackground, useColorScheme } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-
 import StartGameScreen from './screens/StartGameScreen';
 import { useState } from 'react';
 import GameScreen from './screens/GameScreen';
@@ -15,16 +15,28 @@ export default function App() {
   function pickNumberHandler(pickedNumber: number) {
     setUserNumber(pickedNumber);
   }
+  function restartGameHandler() {
+    setUserNumber(null);
+  }
+
   let screen = <StartGameScreen onPickNumber={pickNumberHandler} />;
 
   if (userNumber) {
-    screen = <GameScreen />;
+    screen = <GameScreen userNumber={userNumber} onRestart={restartGameHandler} />;
   }
 
   const isDark = useColorScheme() === 'dark';
   const colors = isDark
     ? (['#203e32c9', '#101b18f5', '#132820c9'] as const)
     : (['#cceee0c9', '#eef6f2f5', '#e0efe7d9'] as const);
+  const [fontsLoaded, fontError] = useFonts({
+    OpenSansRegular: require('./assets/fonts/OpenSans-Regular.ttf'),
+    OpenSansBold: require('./assets/fonts/OpenSans-Bold.ttf'),
+  });
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
 
   return (
     <SafeAreaProvider>

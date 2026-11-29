@@ -11,6 +11,10 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      fontFamily: {
+        'open-sans': ['OpenSansRegular'],
+        'open-sans-bold': ['OpenSansBold'],
+      },
       colors: {
         chart: {
           1: 'hsl(var(--chart-1))',
