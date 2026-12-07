@@ -1,36 +1,156 @@
 import './global.css';
 
+import {
+  createDrawerNavigator,
+  DrawerContentScrollView,
+  DrawerItem,
+  type DrawerContentComponentProps,
+} from '@react-navigation/drawer';
+import { DrawerActions, NavigationContainer, type NavigatorScreenParams } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { PortalHost } from '@rn-primitives/portal';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { LayoutGrid, Menu, Utensils } from 'lucide-react-native';
+import { Pressable, View, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { CATEGORIES, MEALS } from '@/data/dummy-data';
+import { THEME } from '@/lib/theme';
+import { pressGuardRootId, useScrollPressGuard } from '@/lib/use-scroll-press-guard';
+import CategoriesScreen from '@/screens/CategoriesScreen';
+import MealRecipeScreen from '@/screens/MealRecipeScreen';
+import MealsOverview from '@/screens/MealsOverview';
 
-export default function App() {
-  const [count, setCount] = useState(0);
+export type RootStackParamList = {
+  Categories: undefined;
+  MealsOverview: { categoryId: string };
+  MealRecipe: { mealId: string };
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+type MealStackParams = NavigatorScreenParams<RootStackParamList>;
+const Drawer = createDrawerNavigator<{ MealStack: MealStackParams | undefined }>();
+
+function MealDrawerContent(props: DrawerContentComponentProps) {
+  const theme = THEME[useColorScheme() === 'dark' ? 'dark' : 'light'];
+  const stack = props.state.routes[props.state.index].state;
+  const currentScreen = stack?.routes[stack.index ?? 0];
+
+  function openCategory(categoryId?: string) {
+    const categories = { name: 'Categories' };
+    const routes = categoryId
+      ? [categories, { name: 'MealsOverview', params: { categoryId } }]
+      : [categories];
+
+    const params: MealStackParams = { state: { index: routes.length - 1, routes } };
+    props.navigation.navigate('MealStack', params);
+    props.navigation.closeDrawer();
+  }
 
   return (
-    <SafeAreaProvider>
-      <View className="flex-1 bg-background">
-        <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-          <View className="w-full max-w-sm gap-4 rounded-lg border-hairline border-border bg-card p-6">
-            <Text variant="h1" className="text-2xl text-card-foreground">
-              React Native Journey
-            </Text>
-            <Text className="text-muted-foreground" accessibilityLiveRegion="polite">
-              Button presses: {count}
-            </Text>
-            <Button onPress={() => setCount((current) => current + 1)}>
-              <Text>Count a press</Text>
-            </Button>
-          </View>
-        </SafeAreaView>
-        <StatusBar style="auto" />
-        <PortalHost />
+    <DrawerContentScrollView {...props}>
+      <View className="px-5 py-3">
+        <Text variant="h2" className="border-0 text-xl">Meal Categories</Text>
       </View>
-    </SafeAreaProvider>
+      <DrawerItem
+        label="All categories"
+        focused={currentScreen?.name === 'Categories'}
+        onPress={() => openCategory()}
+        icon={({ color, size }) => <LayoutGrid color={color} size={size} aria-hidden />}
+        activeTintColor={theme.primary}
+        activeBackgroundColor={theme.secondary}
+        inactiveTintColor={theme.foreground}
+      />
+      {CATEGORIES.map(({ id, title }) => (
+        <DrawerItem
+          key={id}
+          label={title}
+          focused={
+            currentScreen?.name === 'MealsOverview' &&
+            currentScreen.params != null &&
+            'categoryId' in currentScreen.params &&
+            currentScreen.params.categoryId === id
+          }
+          onPress={() => openCategory(id)}
+          icon={({ color, size }) => <Utensils color={color} size={size} aria-hidden />}
+          activeTintColor={theme.primary}
+          activeBackgroundColor={theme.secondary}
+          inactiveTintColor={theme.foreground}
+        />
+      ))}
+    </DrawerContentScrollView>
+  );
+}
+
+function MealStack() {
+  const theme = THEME[useColorScheme() === 'dark' ? 'dark' : 'light'];
+
+  return (
+    <Stack.Navigator
+      screenOptions={({ navigation }) => ({
+        contentStyle: { backgroundColor: 'transparent' },
+        headerStyle: { backgroundColor: theme.background },
+        headerTintColor: theme.foreground,
+        headerRight: () => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open meal categories menu"
+            className="h-11 w-11 items-center justify-center rounded-full active:bg-muted"
+            onPress={() => navigation.dispatch(DrawerActions.openDrawer())}>
+            <Menu size={24} color={theme.primary} accessible={false} aria-hidden />
+          </Pressable>
+        ),
+      })}>
+      <Stack.Screen
+        name="Categories"
+        component={CategoriesScreen}
+        options={{ title: 'Meal App', animation: 'fade', animationDuration: 150 }}
+      />
+      <Stack.Screen
+        name="MealsOverview"
+        component={MealsOverview}
+        options={({ route }) => ({
+          title: CATEGORIES.find(({ id }) => id === route.params?.categoryId)?.title ?? 'Meals',
+          animation: 'fade',
+          animationDuration: 150,
+        })}
+      />
+      <Stack.Screen
+        name="MealRecipe"
+        component={MealRecipeScreen}
+        options={({ route }) => ({
+          title: MEALS.find(({ id }) => id === route.params?.mealId)?.title ?? 'Recipe',
+        })}
+      />
+    </Stack.Navigator>
+  );
+}
+
+export default function App() {
+  useScrollPressGuard();
+  const theme = THEME[useColorScheme() === 'dark' ? 'dark' : 'light'];
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <View nativeID={pressGuardRootId} className="flex-1 bg-background">
+          <NavigationContainer>
+            <Drawer.Navigator
+              drawerContent={(props) => <MealDrawerContent {...props} />}
+              screenOptions={{
+                headerShown: false,
+                drawerStyle: { backgroundColor: theme.background },
+                sceneStyle: { backgroundColor: 'transparent' },
+              }}>
+              <Drawer.Screen name="MealStack" component={MealStack} />
+            </Drawer.Navigator>
+          </NavigationContainer>
+          <StatusBar style="auto" />
+          <PortalHost />
+        </View>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }

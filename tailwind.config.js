@@ -6,6 +6,7 @@ module.exports = {
   content: [
     './App.tsx',
     './components/**/*.{ts,tsx}',
+    './screens/**/*.{ts,tsx}',
     './lib/**/*.{ts,tsx}',
     './hooks/**/*.{ts,tsx}',
   ],
